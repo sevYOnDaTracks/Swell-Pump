@@ -4,12 +4,12 @@
 PumpProcessor::PumpProcessor():AudioProcessor(BusesProperties().withInput("Input",juce::AudioChannelSet::stereo(),true).withOutput("Output",juce::AudioChannelSet::stereo(),true).withInput("Sidechain",juce::AudioChannelSet::stereo(),false)),state(*this,nullptr,"SwellPump",layout()){}
 juce::AudioProcessorValueTreeState::ParameterLayout PumpProcessor::layout(){
  juce::AudioProcessorValueTreeState::ParameterLayout l;juce::StringArray curveNames,rates;for(auto& c:curves)curveNames.add(c.name);for(auto* r:rateNames)rates.add(r);
- l.add(std::make_unique<juce::AudioParameterFloat>(juce::ParameterID{"mix",1},"Mix",juce::NormalisableRange<float>(0,100,.1f),100.f));
- l.add(std::make_unique<juce::AudioParameterChoice>(juce::ParameterID{"curve",1},"Curve",curveNames,0));
- l.add(std::make_unique<juce::AudioParameterChoice>(juce::ParameterID{"rate",1},"Rate",rates,2));
- l.add(std::make_unique<juce::AudioParameterChoice>(juce::ParameterID{"trigger",1},"Trigger",juce::StringArray{"Tempo","Sidechain"},0));
- l.add(std::make_unique<juce::AudioParameterFloat>(juce::ParameterID{"threshold",1},"Sidechain threshold",juce::NormalisableRange<float>(-60,0,.1f),-24.f));
- l.add(std::make_unique<juce::AudioParameterFloat>(juce::ParameterID{"tempo",1},"Manual tempo",juce::NormalisableRange<float>(60,200,.1f),120.f));
+ l.add(std::make_unique<juce::AudioParameterFloat>(juce::ParameterID{"mix",1},swell::tr("Mix","Mix","Mezcla"),juce::NormalisableRange<float>(0,100,.1f),100.f));
+ l.add(std::make_unique<juce::AudioParameterChoice>(juce::ParameterID{"curve",1},swell::tr("Curve","Courbe","Curva"),curveNames,0));
+ l.add(std::make_unique<juce::AudioParameterChoice>(juce::ParameterID{"rate",1},swell::tr("Rate","Cadence","Ritmo"),rates,2));
+ l.add(std::make_unique<juce::AudioParameterChoice>(juce::ParameterID{"trigger",1},swell::tr("Trigger","Déclenchement","Disparo"),juce::StringArray{"Tempo","Sidechain"},0));
+ l.add(std::make_unique<juce::AudioParameterFloat>(juce::ParameterID{"threshold",1},swell::tr("Sidechain threshold","Seuil sidechain","Umbral sidechain"),juce::NormalisableRange<float>(-60,0,.1f),-24.f));
+ l.add(std::make_unique<juce::AudioParameterFloat>(juce::ParameterID{"tempo",1},swell::tr("Manual tempo","Tempo manuel","Tempo manual"),juce::NormalisableRange<float>(60,200,.1f),120.f));
  l.add(std::make_unique<juce::AudioParameterBool>(juce::ParameterID{"bypass",1},"Bypass",false));return l;
 }
 bool PumpProcessor::isBusesLayoutSupported(const BusesLayout& b)const{
