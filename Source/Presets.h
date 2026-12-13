@@ -1,6 +1,7 @@
 #pragma once
 #include <array>
 #include <cmath>
+#include "SwellLang.h"
 // Gain curves over one cycle: 0 = full duck at the beat, 1 = untouched.
 // hold = time spent fully ducked, rise = recovery length, shape picks the recovery law.
 struct PumpCurve { const char* name; float hold, rise; int shape; float power; };
@@ -25,3 +26,5 @@ inline constexpr std::array<PumpPreset,presetCount> presets={{
 {"Creative","Chopper 1/16",7,4,0,100},{"Creative","Stutter 1/8",7,3,0,90},{"Creative","Swell Rise",6,0,0,100},{"Creative","Ghost Pump",0,3,0,40},
 {"Sidechain","Kick Trigger",2,2,1,100}}};
 inline constexpr std::array<const char*,6> categories={"House","EDM","Trap / Rap","Lo-fi","Creative","Sidechain"};
+// Display name of a category; the array above stays the internal key.
+inline juce::String categoryLabel(const char* c){return juce::String(c)=="Creative"?swell::tr("Creative","Créatif","Creativo"):juce::String(c);}

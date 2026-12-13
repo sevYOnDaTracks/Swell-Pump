@@ -1,4 +1,4 @@
-# Swell Pump — 0.1.0 prototype
+# Swell Pump — 0.2.0 prototype
 
 Effet de pompe / sidechain par courbe de volume, calé sur le tempo du DAW.
 Même principe qu'un « sidechain en un bouton » : pas besoin de router le kick,

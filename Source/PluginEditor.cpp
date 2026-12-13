@@ -22,12 +22,12 @@ PumpEditor::PumpEditor(PumpProcessor& p):AudioProcessorEditor(p),proc(p){setLook
  for(auto* s:{&threshold,&tempo}){s->setColour(juce::Slider::textBoxOutlineColourId,juce::Colours::transparentBlack);s->setSliderStyle(juce::Slider::LinearHorizontal);s->setTextBoxStyle(juce::Slider::TextBoxRight,false,78,24);addChildComponent(s);}
  threshold.setTextValueSuffix(" dB");tempo.setTextValueSuffix(" BPM");threshold.setDoubleClickReturnValue(true,-24);tempo.setDoubleClickReturnValue(true,120);
  thresholdAttach=std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment>(proc.state,"threshold",threshold);tempoAttach=std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment>(proc.state,"tempo",tempo);
- for(int c=0;c<(int)categories.size();++c){preset.addSectionHeading(categories[(size_t)c]);for(int i=0;i<presetCount;++i)if(juce::String(presets[(size_t)i].category)==categories[(size_t)c])preset.addItem(presets[(size_t)i].name,i+1);}
+ for(int c=0;c<(int)categories.size();++c){preset.addSectionHeading(categoryLabel(categories[(size_t)c]));for(int i=0;i<presetCount;++i)if(juce::String(presets[(size_t)i].category)==categories[(size_t)c])preset.addItem(presets[(size_t)i].name,i+1);}
  preset.onChange=[this]{if(preset.getSelectedId()>0)proc.setCurrentProgram(preset.getSelectedId()-1);};
  previous.onClick=[this]{proc.setCurrentProgram((proc.getCurrentProgram()+presetCount-1)%presetCount);};next.onClick=[this]{proc.setCurrentProgram((proc.getCurrentProgram()+1)%presetCount);};
  for(int i=0;i<curveCount;++i){curveButtons.push_back(std::make_unique<CurveButton>(i));curveButtons.back()->onClick=[this,i]{proc.setValue("curve",(float)i);};addAndMakeVisible(*curveButtons.back());}
  for(int i=0;i<5;++i){rateButtons[(size_t)i].setButtonText(rateNames[(size_t)i]);rateButtons[(size_t)i].onClick=[this,i]{proc.setValue("rate",(float)i);};addAndMakeVisible(rateButtons[(size_t)i]);}
- const char* triggers[]={"Tempo DAW","Sidechain"};for(int i=0;i<2;++i){triggerButtons[(size_t)i].setButtonText(triggers[i]);triggerButtons[(size_t)i].onClick=[this,i]{proc.setValue("trigger",(float)i);};addAndMakeVisible(triggerButtons[(size_t)i]);}
+ const juce::String triggers[]={swell::tr("DAW Tempo","Tempo DAW","Tempo DAW"),"Sidechain"};for(int i=0;i<2;++i){triggerButtons[(size_t)i].setButtonText(triggers[i]);triggerButtons[(size_t)i].onClick=[this,i]{proc.setValue("trigger",(float)i);};addAndMakeVisible(triggerButtons[(size_t)i]);}
  bypass.setClickingTogglesState(true);bypassAttach=std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment>(proc.state,"bypass",bypass);
  for(juce::Component* c:{(juce::Component*)&mixKnob,(juce::Component*)&preset,(juce::Component*)&previous,(juce::Component*)&next,(juce::Component*)&bypass})addAndMakeVisible(c);
  setSize(620,650);timerCallback();startTimerHz(30);}
@@ -60,7 +60,7 @@ void PumpEditor::paint(juce::Graphics& g){g.fillAll(bg);g.setColour(line);g.draw
  g.setColour(panel);g.fillRoundedRectangle(30,410,232,212,9);g.fillRoundedRectangle(274,410,316,212,9);g.setColour(line);g.drawRoundedRectangle(30,410,232,212,9,1);g.drawRoundedRectangle(274,410,316,212,9,1);
  swellText(g,"MIX",46,418,100,22,13,orange,juce::Justification::centredLeft,true);swellText(g,"RATE",290,418,100,22,13,orange,juce::Justification::centredLeft,true);swellText(g,"TRIGGER",290,490,120,22,13,orange,juce::Justification::centredLeft,true);
  bool sidechain=proc.value("trigger")>.5f;
- if(sidechain)swellText(g,proc.sidechainActive.load()?"Seuil  (entree sidechain)":"Seuil  (pas de sidechain : entree principale)",290,558,300,18,11,muted);
- else if(proc.hostTempo.load())swellText(g,"Cale sur la grille du DAW",290,566,300,30,11,muted);else swellText(g,"Tempo manuel (pas de DAW)",290,558,300,18,11,muted);
- swellText(g,juce::String(presets[(size_t)proc.getCurrentProgram()].name)+"  /  reglages courants",30,(float)getHeight()-24,360,18,11,muted);
+ if(sidechain)swellText(g,proc.sidechainActive.load()?swell::tr("Threshold  (sidechain input)","Seuil  (entrée sidechain)","Umbral  (entrada sidechain)"):swell::tr("Threshold  (no sidechain: main input)","Seuil  (pas de sidechain : entrée principale)","Umbral  (sin sidechain: entrada principal)"),290,558,300,18,11,muted);
+ else if(proc.hostTempo.load())swellText(g,swell::tr("Locked to the DAW grid","Calé sur la grille du DAW","Sincronizado con la rejilla del DAW"),290,566,300,30,11,muted);else swellText(g,swell::tr("Manual tempo (no DAW)","Tempo manuel (pas de DAW)","Tempo manual (sin DAW)"),290,558,300,18,11,muted);
+ swellText(g,juce::String(presets[(size_t)proc.getCurrentProgram()].name)+"  /  "+swell::tr("current settings","réglages courants","ajustes actuales"),30,(float)getHeight()-24,360,18,11,muted);
  swellText(g,"v" JucePlugin_VersionString "  /  by @sevyondatracks",300,(float)getHeight()-24,290,18,11,muted,juce::Justification::centredRight);}
