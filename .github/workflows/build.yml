@@ -25,13 +25,12 @@ jobs:
           cd build/SwellPump_artefacts/Release
           ditto -c -k --keepParent VST3 ../../../package/Swell-Pump-macOS-VST3.zip
           ditto -c -k --keepParent AU ../../../package/Swell-Pump-macOS-AU.zip
-          ditto -c -k --keepParent Standalone ../../../package/Swell-Pump-macOS-Standalone.zip
       - name: Package Windows binaries
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Path package -Force
-          Compress-Archive -Path 'build/SwellPump_artefacts/Release/VST3/*.vst3', 'build/SwellPump_artefacts/Release/Standalone/*.exe' -DestinationPath 'package/Swell-Pump-Windows.zip'
+          Compress-Archive -Path 'build/SwellPump_artefacts/Release/VST3/*.vst3' -DestinationPath 'package/Swell-Pump-Windows.zip'
       - uses: actions/upload-artifact@v4
         with:
           name: Swell-Pump-${{ runner.os }}
